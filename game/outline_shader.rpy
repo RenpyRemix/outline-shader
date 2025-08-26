@@ -71,8 +71,6 @@ uniform float u_mesh_pad;
         vertex_300="""
         """,
         fragment_functions="""
-# line 74 "outline_shader.rpy "
-
 // given a 0.0 to 1.0 distance, return alpha based on smoothstep values
 float get_step_alpha(float d, float s, float e)
 {
@@ -111,10 +109,12 @@ bool find_opaque(float x, float y, vec2 pos, vec2 pxo, float lod, sampler2D tex0
 float opaque_distance(vec2 pos, float lod, sampler2D tex0, float threshold, 
                       float u_width, vec2 pixel_size, float max_dist) {
     float nearest = 0.0;
-    for (float x = 1.0; x <= u_width; x += 1.0) {
-        float x_dist = pow(x, 2);
-        for (float y = 0.0; y <= x; y += 1.0) {
-            float d = pow(y, 2) + x_dist;
+    for (float x = 1.0; x <= 1000.; x += 1.0) {
+        if (x > u_width) break;
+        float x_dist = pow(x, 2.);
+        for (float y = 0.0; y <= 1000.; y += 1.0) {
+            if (y > x) break;
+            float d = pow(y, 2.) + x_dist;
             if (nearest > 0.1) max_dist = nearest;
             if (d > max_dist) break;
 
@@ -137,15 +137,13 @@ float opaque_distance(vec2 pos, float lod, sampler2D tex0, float threshold,
 }
         """,
         fragment_300="""
-# line 140 "outline_shader.rpy "
-
 vec2 padded_size = u_model_size;
-if (u_mesh_pad > 0.5) padded_size += vec2(u_width) * 2;
+if (u_mesh_pad > 0.5) padded_size += vec2(u_width) * 2.;
 
 vec2 pos = v_tex_coord.xy;
 vec2 pixel_size = (vec2(1.) / padded_size);
 
-float max_dist = pow(u_width, 2);
+float max_dist = pow(u_width, 2.);
 
 // only want outlines where the image is part or fully transparent
 if (gl_FragColor.a < 0.98) {
